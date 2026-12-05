@@ -1,0 +1,12 @@
+{
+  "name": "tehas-flags",
+  "version": "0.1.0",
+  "description": "Feature flags for tehas programs, built from a repository's feature record (tehas-standard v3, contracts C11)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": "./index.js",
+  "files": ["index.js", "index.d.ts"],
+  "types": "index.d.ts",
+  "engines": {"node": ">=20"},
+  "scripts": {"test": "node --test"}
+}

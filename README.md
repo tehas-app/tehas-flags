@@ -1,0 +1,93 @@
+# tehas-flags
+
+Feature flags for the programs of the tehas system, the same way in
+Rust, JavaScript and Python. It implements tehas-standard v3, contracts
+C11.
+
+## How it works
+
+1. **The record.** Each repository lists every feature it ships or
+   builds in `.tehas/features.toml`: its state, its default, when it was
+   added and what it does. A feature with no entry, or without
+   `default = true`, is off. See [example/.tehas/features.toml](example/.tehas/features.toml).
+2. **The registry.** `python3 -m tehas_flags generate` turns the record
+   into code for each language the repository is written in: a typed
+   `Feature` enum and `REGISTRY` in Rust, `FEATURE` and `REGISTRY` in
+   JavaScript and Python. The generated files are checked in, and
+   `generate --check` in CI fails when they drift from the record.
+3. **The setting.** A person or a site turns features on or off in the
+   program's settings, `[flags]` in a TOML settings file. The program
+   parses its own settings and hands the flag values, with its registry,
+   to `Flags.from_setting`. The library reads no file.
+4. **One seam.** The shell reads the flags once at start and passes each
+   to the one place that chooses between the old code and the new.
+
+## A feature's life
+
+| State | Default | A setting | Where it goes next |
+| --- | --- | --- | --- |
+| `building` | off | on only in a test build (debug or lab); a release refuses it with 78 | `ship`, or `remove` if dropped. `retire-by` at most 90 days after `added`, unless a `why` says otherwise; `check` fails once it has passed |
+| `shipped` | the record's `default` | honoured | `retiring` in a minor, when its switch should go |
+| `retiring` | the record's `default` | honoured, with a warning naming the major it goes in | `retire` in that major |
+| `retired` | fixed at `default` | ignored, with a warning | the code that reads it is deleted, then `remove` |
+| removed | none | ignored, with a warning naming the release | |
+
+Cleaning up a lever that no longer earns its place:
+
+```sh
+python3 -m tehas_flags retire fast-sync       # fixed on; Rust marks Feature::FastSync deprecated
+python3 -m tehas_flags uses fast-sync src/    # every line that still reads it
+# delete the old branch at each place it lists
+python3 -m tehas_flags remove fast-sync --release 2.6.0 src/   # refused while anything uses it
+python3 -m tehas_flags generate --rust src/features.rs
+```
+
+## Adopting it in a part that has features already
+
+Record each existing feature as `shipped`, `default = true`, so nothing
+changes for anyone. A feature not yet behind its seam carries
+`seam = false`; `[ratchet] without-seam` holds their count, and the
+count only falls.
+
+## Use
+
+```rust
+// Rust: settings struct field `#[serde(default)] flags: tehas_flags::FlagsSetting`
+let build = if cfg!(debug_assertions) { Build::Test } else { Build::Release };
+let (flags, warnings) = Flags::from_setting(&settings.flags, &features::REGISTRY, build)
+    .unwrap_or_else(|e| { eprintln!("prog: {e}"); std::process::exit(78) });
+for w in warnings { eprintln!("prog: {w}"); }
+let board: Box<dyn Board> = if flags.is(Feature::NewBoard) { Box::new(NewBoard) } else { Box::new(OldBoard) };
+```
+
+```js
+// JavaScript
+import { Flags, MalformedFlags } from "tehas-flags";
+import { REGISTRY, FEATURE } from "./features.js";
+const { flags, warnings } = Flags.fromSetting(settings.flags, REGISTRY);
+```
+
+```python
+# Python
+from tehas_flags import Flags, MalformedFlags
+from myprog.features import FEATURE, REGISTRY
+flags, warnings = Flags.from_setting(settings.get("flags"), REGISTRY)
+```
+
+## Layout
+
+- `cases/cases.json`: the behaviour, as cases every language's tests run.
+- `rust/`, `js/`, `python/`: the libraries. `python/` also holds the
+  record tool (`python3 -m tehas_flags`), which needs Python 3.11.
+- `example/`: a record, with its generated registries under each
+  language's tests; `./generate-example.sh --check` is their drift test.
+
+## Tests
+
+```sh
+(cd python && PYTHONPATH=. python3 -m unittest discover -s tests -t .)
+(cd js && node --test)
+(cd rust && cargo test)
+```
+
+Licensed under the Apache License 2.0.

@@ -1,0 +1,296 @@
+{
+  "registry": {
+    "features": [
+      {
+        "name": "fast-sync",
+        "state": "retired",
+        "default": true
+      },
+      {
+        "name": "new-board",
+        "state": "building",
+        "default": false
+      },
+      {
+        "name": "old-api",
+        "state": "retiring",
+        "default": true,
+        "removal": "3.0.0"
+      },
+      {
+        "name": "opt-in-export",
+        "state": "shipped",
+        "default": false
+      },
+      {
+        "name": "telemetry",
+        "state": "shipped",
+        "default": true
+      }
+    ],
+    "removed": {
+      "old-editor": "2.4.0"
+    }
+  },
+  "cases": [
+    {
+      "name": "absent setting: every feature takes its recorded default",
+      "setting": null,
+      "flags": {
+        "fast-sync": true,
+        "new-board": false,
+        "old-api": true,
+        "opt-in-export": false,
+        "telemetry": true
+      },
+      "set": [],
+      "warnings": []
+    },
+    {
+      "name": "empty table",
+      "setting": {},
+      "flags": {
+        "fast-sync": true,
+        "new-board": false,
+        "old-api": true,
+        "opt-in-export": false,
+        "telemetry": true
+      },
+      "set": [],
+      "warnings": []
+    },
+    {
+      "name": "a setting turns features on and off",
+      "setting": {
+        "new-board": true,
+        "opt-in-export": true,
+        "telemetry": false
+      },
+      "flags": {
+        "fast-sync": true,
+        "new-board": true,
+        "old-api": true,
+        "opt-in-export": true,
+        "telemetry": false
+      },
+      "set": [
+        {
+          "name": "new-board",
+          "state": "building",
+          "value": true
+        },
+        {
+          "name": "opt-in-export",
+          "state": "shipped",
+          "value": true
+        },
+        {
+          "name": "telemetry",
+          "state": "shipped",
+          "value": false
+        }
+      ],
+      "warnings": [],
+      "build": "test"
+    },
+    {
+      "name": "a release build refuses a building feature turned on",
+      "setting": {
+        "new-board": true
+      },
+      "malformed": "malformed settings: flag new-board is still being built; only a test build turns it on"
+    },
+    {
+      "name": "a release build takes a building feature turned off",
+      "setting": {
+        "new-board": false
+      },
+      "flags": {
+        "fast-sync": true,
+        "new-board": false,
+        "old-api": true,
+        "opt-in-export": false,
+        "telemetry": true
+      },
+      "set": [
+        {
+          "name": "new-board",
+          "state": "building",
+          "value": false
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "name": "a retired feature keeps its default and warns",
+      "setting": {
+        "fast-sync": false
+      },
+      "flags": {
+        "fast-sync": true,
+        "new-board": false,
+        "old-api": true,
+        "opt-in-export": false,
+        "telemetry": true
+      },
+      "set": [
+        {
+          "name": "fast-sync",
+          "state": "retired",
+          "value": true
+        }
+      ],
+      "warnings": [
+        "warning: flag fast-sync is retired and always true; remove it from settings"
+      ]
+    },
+    {
+      "name": "a retiring feature is honoured and warns",
+      "setting": {
+        "old-api": false
+      },
+      "flags": {
+        "fast-sync": true,
+        "new-board": false,
+        "old-api": false,
+        "opt-in-export": false,
+        "telemetry": true
+      },
+      "set": [
+        {
+          "name": "old-api",
+          "state": "retiring",
+          "value": false
+        }
+      ],
+      "warnings": [
+        "warning: flag old-api is retiring and goes in 3.0.0; remove it from settings"
+      ]
+    },
+    {
+      "name": "unknown flag warns and is ignored",
+      "setting": {
+        "surprise": true,
+        "telemetry": true
+      },
+      "flags": {
+        "fast-sync": true,
+        "new-board": false,
+        "old-api": true,
+        "opt-in-export": false,
+        "telemetry": true
+      },
+      "set": [
+        {
+          "name": "telemetry",
+          "state": "shipped",
+          "value": true
+        }
+      ],
+      "warnings": [
+        "warning: unknown flag surprise, ignored"
+      ]
+    },
+    {
+      "name": "a removed flag names its release",
+      "setting": {
+        "old-editor": true
+      },
+      "flags": {
+        "fast-sync": true,
+        "new-board": false,
+        "old-api": true,
+        "opt-in-export": false,
+        "telemetry": true
+      },
+      "set": [],
+      "warnings": [
+        "warning: unknown flag old-editor (removed in 2.4.0), ignored"
+      ]
+    },
+    {
+      "name": "unknown flag with any value only warns",
+      "setting": {
+        "surprise": "yes"
+      },
+      "flags": {
+        "fast-sync": true,
+        "new-board": false,
+        "old-api": true,
+        "opt-in-export": false,
+        "telemetry": true
+      },
+      "set": [],
+      "warnings": [
+        "warning: unknown flag surprise, ignored"
+      ]
+    },
+    {
+      "name": "warnings come in name order",
+      "setting": {
+        "zeta": true,
+        "fast-sync": true,
+        "alpha": 1
+      },
+      "flags": {
+        "fast-sync": true,
+        "new-board": false,
+        "old-api": true,
+        "opt-in-export": false,
+        "telemetry": true
+      },
+      "set": [
+        {
+          "name": "fast-sync",
+          "state": "retired",
+          "value": true
+        }
+      ],
+      "warnings": [
+        "warning: unknown flag alpha, ignored",
+        "warning: flag fast-sync is retired and always true; remove it from settings",
+        "warning: unknown flag zeta, ignored"
+      ]
+    },
+    {
+      "name": "string value is malformed",
+      "setting": {
+        "new-board": "yes"
+      },
+      "malformed": "malformed settings: flag new-board must be true or false"
+    },
+    {
+      "name": "number value is malformed",
+      "setting": {
+        "telemetry": 1
+      },
+      "malformed": "malformed settings: flag telemetry must be true or false"
+    },
+    {
+      "name": "a retired flag's bad value is still malformed",
+      "setting": {
+        "fast-sync": "on"
+      },
+      "malformed": "malformed settings: flag fast-sync must be true or false"
+    },
+    {
+      "name": "null value is malformed",
+      "setting": {
+        "new-board": null
+      },
+      "malformed": "malformed settings: flag new-board must be true or false"
+    },
+    {
+      "name": "setting that is not a table is malformed",
+      "setting": [
+        true
+      ],
+      "malformed": "malformed settings: flags must be a table"
+    },
+    {
+      "name": "setting that is a boolean is malformed",
+      "setting": true,
+      "malformed": "malformed settings: flags must be a table"
+    }
+  ]
+}

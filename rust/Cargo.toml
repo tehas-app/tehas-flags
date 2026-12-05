@@ -1,0 +1,14 @@
+[package]
+name = "tehas-flags"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Feature flags for tehas programs, built from a repository's feature record (tehas-standard v3, contracts C11)"
+license = "Apache-2.0"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }
