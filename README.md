@@ -82,6 +82,25 @@ flags, warnings = Flags.from_setting(settings.get("flags"), REGISTRY)
 - `example/`: a record, with its generated registries under each
   language's tests; `./generate-example.sh --check` is their drift test.
 
+## Taking a release
+
+Until the packages are published in crates.io, npm and PyPI, a part pins
+a tag of this repository:
+
+```toml
+# Cargo.toml
+tehas-flags = { git = "https://github.com/tehas-app/tehas-flags", tag = "v0.1.0" }
+```
+
+```sh
+npm install "github:tehas-app/tehas-flags#v0.1.0"   # the package is in js/; see below
+pip install "tehas-flags @ git+https://github.com/tehas-app/tehas-flags@v0.1.0#subdirectory=python"
+```
+
+npm cannot install from a subdirectory of a git repository, so a
+JavaScript part vendors nothing and waits for the npm package, or takes
+the release's `tehas-flags-js-<version>.tgz` asset by URL.
+
 ## Tests
 
 ```sh
