@@ -42,6 +42,14 @@ python3 -m tehas_flags remove fast-sync --release 2.6.0 src/   # refused while a
 python3 -m tehas_flags generate --rust src/features.rs
 ```
 
+## A feature that moves between parts
+
+When a feature takes over one that another repository offers today (C12),
+its entry says which: `replaces = "<repository>:<feature>"`. `check` refuses
+another form, and two features that replace the same one. It reads only this
+repository's record, so whether the old feature is gone in the same release
+set is for a check that sees both.
+
 ## Adopting it in a part that has features already
 
 Record each existing feature as `shipped`, `default = true`, so nothing

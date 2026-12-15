@@ -68,6 +68,17 @@ class Record(unittest.TestCase):
         self.refused(base + 'state = "shipped"\n[removed]\nx = "1.0.0"\n', "both a feature and removed")
         self.refused('[features.Bad_Name]\nstate = "shipped"\ndescription = "d"\nadded = 2026-12-01\n', "kebab-case")
 
+    def test_replaces_names_the_old_parts_feature(self):
+        def entry(name, replaces):
+            return (f'[features.{name}]\nstate = "building"\ndescription = "d"\nadded = 2026-12-01\n'
+                    f'retire-by = 2027-01-01\nreplaces = {replaces}\n')
+        self.write(entry("x", '"tehas-industry:web-router"') + entry("y", '"tehas-industry:web-files"'))
+        self.assertEqual([f["replaces"] for f in load(self.record)["features"]],
+                         ["tehas-industry:web-router", "tehas-industry:web-files"])
+        for wrong in ('"web-router"', '"a:b:c"', '":web"', '"tehas-industry:"', '"Tehas:web"', '""', "1", '["a:b"]'):
+            self.refused(entry("x", wrong), "replaces is <repository>:<feature>")
+        self.refused(entry("x", '"a:old"') + entry("y", '"a:old"'), "x and y both replace a:old")
+
     def test_overdue_building_feature_fails_check(self):
         status, _, err = run("check", "--record", str(self.record), "--today", "2027-03-02")
         self.assertEqual(status, 1)
