@@ -118,13 +118,26 @@ impl Flags {
         registry: &Registry<'_>,
         build: Build,
     ) -> Result<(Flags, Vec<String>), MalformedFlags> {
-        let mut values: BTreeMap<String, bool> =
-            registry.features.iter().map(|f| (f.name.to_string(), f.default)).collect();
+        let mut values: BTreeMap<String, bool> = registry
+            .features
+            .iter()
+            .map(|f| (f.name.to_string(), f.default))
+            .collect();
         let table = match &setting.0 {
-            None => return Ok((Flags { values, set: Vec::new() }, Vec::new())),
+            None => {
+                return Ok((
+                    Flags {
+                        values,
+                        set: Vec::new(),
+                    },
+                    Vec::new(),
+                ))
+            }
             Some(Raw::Table(t)) => t,
             Some(Raw::Other(_)) => {
-                return Err(MalformedFlags("malformed settings: flags must be a table".into()))
+                return Err(MalformedFlags(
+                    "malformed settings: flags must be a table".into(),
+                ))
             }
         };
         let mut set = Vec::new();
@@ -165,7 +178,11 @@ impl Flags {
                 _ => {}
             }
             values.insert(name.clone(), value);
-            set.push(SetFlag { name: name.clone(), state: f.state, value });
+            set.push(SetFlag {
+                name: name.clone(),
+                state: f.state,
+                value,
+            });
         }
         Ok((Flags { values, set }, warnings))
     }

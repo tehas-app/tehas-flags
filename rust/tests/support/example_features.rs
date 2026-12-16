@@ -21,7 +21,12 @@ pub enum Feature {
 
 impl Feature {
     /// Every feature, in name order.
-    pub const ALL: &'static [Feature] = &[Feature::FastSync, Feature::NewBoard, Feature::OldApi, Feature::Telemetry];
+    pub const ALL: &'static [Feature] = &[
+        Feature::FastSync,
+        Feature::NewBoard,
+        Feature::OldApi,
+        Feature::Telemetry,
+    ];
 }
 
 impl tehas_flags::FeatureName for Feature {
@@ -38,12 +43,30 @@ impl tehas_flags::FeatureName for Feature {
 /// The registry, from .tehas/features.toml.
 pub const REGISTRY: Registry<'static> = Registry {
     features: &[
-        Declared { name: "fast-sync", state: State::Retired, default: true, removal: None },
-        Declared { name: "new-board", state: State::Building, default: false, removal: None },
-        Declared { name: "old-api", state: State::Retiring, default: true, removal: Some("3.0.0") },
-        Declared { name: "telemetry", state: State::Shipped, default: true, removal: None },
+        Declared {
+            name: "fast-sync",
+            state: State::Retired,
+            default: true,
+            removal: None,
+        },
+        Declared {
+            name: "new-board",
+            state: State::Building,
+            default: false,
+            removal: None,
+        },
+        Declared {
+            name: "old-api",
+            state: State::Retiring,
+            default: true,
+            removal: Some("3.0.0"),
+        },
+        Declared {
+            name: "telemetry",
+            state: State::Shipped,
+            default: true,
+            removal: None,
+        },
     ],
-    removed: &[
-        ("old-editor", "2.4.0"),
-    ],
+    removed: &[("old-editor", "2.4.0")],
 };
