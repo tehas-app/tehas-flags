@@ -2,7 +2,9 @@
 
 Feature flags for the programs of the tehas system, the same way in
 Rust, JavaScript and Python. It implements tehas-standard v3, contracts
-C11.
+C11 and C12; the note it prints when a public feature is retired quotes
+C4. This is the one place that names them; the text cites them as you
+read.
 
 ## How it works
 
@@ -101,13 +103,13 @@ tehas-flags = { git = "https://github.com/tehas-app/tehas-flags", tag = "v0.1.0"
 ```
 
 ```sh
-npm install "github:tehas-app/tehas-flags#v0.1.0"   # the package is in js/; see below
 pip install "tehas-flags @ git+https://github.com/tehas-app/tehas-flags@v0.1.0#subdirectory=python"
 ```
 
 npm cannot install from a subdirectory of a git repository, so a
-JavaScript part vendors nothing and waits for the npm package, or takes
-the release's `tehas-flags-js-<version>.tgz` asset by URL.
+JavaScript part waits for the npm package, or packs the `js/` folder of
+a checkout itself: `npm pack` in `js/` gives
+`tehas-flags-<version>.tgz`, which a part installs by file or URL.
 
 ## Tests
 

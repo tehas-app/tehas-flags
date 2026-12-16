@@ -1,4 +1,4 @@
-# The feature record of an example part (tehas-standard v3, contracts C11).
+# The feature record of an example part (tehas-standard v3).
 # Every feature the part ships or builds has a table here. A feature with
 # no table, or no `default = true`, is off.
 

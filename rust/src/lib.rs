@@ -1,4 +1,4 @@
-//! Feature flags for tehas programs (tehas-standard v3, contracts C11).
+//! Feature flags for tehas programs (tehas-standard v3).
 //!
 //! A repository records its features in `.tehas/features.toml` and
 //! generates its registry and `Feature` enum from it

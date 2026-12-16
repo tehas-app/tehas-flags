@@ -1,4 +1,4 @@
-// Feature flags for tehas programs (tehas-standard v3, contracts C11).
+// Feature flags for tehas programs (tehas-standard v3).
 // A repository records its features in .tehas/features.toml and generates
 // its registry from it (python3 -m tehas_flags generate --js <path>). A
 // program parses its own settings and hands its flag values, with that
