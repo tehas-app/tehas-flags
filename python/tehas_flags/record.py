@@ -56,10 +56,11 @@ def load(path: Path, today: date | None = None) -> dict:
     taken = {}
     for f in features:
         old = f.get("replaces")
+        if not old:
+            continue
         if old in taken:
             raise RecordError(f"{path}: {taken[old]} and {f['name']} both replace {old}: a feature is replaced by one")
-        if old:
-            taken[old] = f["name"]
+        taken[old] = f["name"]
     removed = doc.get("removed", {})
     for name, release in removed.items():
         if not NAME.match(name) or not isinstance(release, str) or not release:
