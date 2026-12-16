@@ -72,10 +72,11 @@ class Record(unittest.TestCase):
         def entry(name, replaces):
             return (f'[features.{name}]\nstate = "building"\ndescription = "d"\nadded = 2026-12-01\n'
                     f'retire-by = 2027-01-01\nreplaces = {replaces}\n')
-        self.write(entry("x", '"tehas-industry:web-router"') + entry("y", '"tehas-industry:web-files"'))
+        self.write(entry("x", '"old-part:web-router"') + entry("y", '"other-part:web-files"'))
         self.assertEqual([f["replaces"] for f in load(self.record)["features"]],
-                         ["tehas-industry:web-router", "tehas-industry:web-files"])
-        for wrong in ('"web-router"', '"a:b:c"', '":web"', '"tehas-industry:"', '"Tehas:web"', '""', "1", '["a:b"]'):
+                         ["old-part:web-router", "other-part:web-files"])
+        for wrong in ('"web-router"', '"a:b:c"', '":web"', '"old-part:"', '"Tehas:web"', '""', "1", '["a:b"]',
+                      '"a:b\\n"'):
             self.refused(entry("x", wrong), "replaces is <repository>:<feature>")
         self.refused(entry("x", '"a:old"') + entry("y", '"a:old"'), "x and y both replace a:old")
 

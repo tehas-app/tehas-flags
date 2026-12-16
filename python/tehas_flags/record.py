@@ -80,8 +80,8 @@ def load(path: Path, today: date | None = None) -> dict:
 
 
 def _names_a_feature(text):
-    """Whether text is <repository>:<feature>, both in kebab-case."""
-    return isinstance(text, str) and text.count(":") == 1 and all(NAME.match(p) for p in text.split(":"))
+    """Whether text is <repository>:<feature>, both in kebab-case and nothing more."""
+    return isinstance(text, str) and text.count(":") == 1 and all(NAME.fullmatch(p) for p in text.split(":"))
 
 
 def _check(name, f, today):
@@ -209,7 +209,8 @@ def gen_rust(rec):
         for f in rec["features"])
     removed = "".join(f"        ({s(k)}, {s(v)}),\n" for k, v in rec["removed"].items())
     return (f"// {HEADER}\n\n"
-            "#![allow(deprecated)]\n\n"
+            "#![allow(deprecated)]\n"
+            "#![cfg_attr(rustfmt, rustfmt::skip)]\n\n"
             "use tehas_flags::{Declared, Registry, State};\n\n"
             "/// Every feature of this repository.\n"
             "#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]\n"
