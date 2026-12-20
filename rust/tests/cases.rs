@@ -4,9 +4,9 @@ use tehas_flags::{Build, Declared, FeatureName, Flags, FlagsSetting, Registry, S
 fn state(s: &str) -> State {
     match s {
         "building" => State::Building,
+        "experimental" => State::Experimental,
         "shipped" => State::Shipped,
         "retiring" => State::Retiring,
-        "retired" => State::Retired,
         k => panic!("state {k}"),
     }
 }
@@ -27,7 +27,6 @@ fn shared_cases() {
         .map(|f| Declared {
             name: f["name"].as_str().unwrap(),
             state: state(f["state"].as_str().unwrap()),
-            default: f["default"].as_bool().unwrap(),
             removal: f.get("removal").and_then(Value::as_str),
         })
         .collect();
@@ -105,8 +104,24 @@ fn a_generated_enum_reads_through_is() {
     }
     let features = [Declared {
         name: "telemetry",
+        state: State::Experimental,
+        removal: None,
+    }];
+    let registry = Registry {
+        features: &features,
+        removed: &[],
+    };
+    let setting: FlagsSetting = serde_json::from_str(r#"{"telemetry": true}"#).unwrap();
+    let (flags, _) = Flags::from_setting(&setting, &registry, Build::Release).unwrap();
+    assert!(flags.is(Telemetry));
+}
+
+#[test]
+#[should_panic(expected = "fast-sync has no flag")]
+fn reading_a_shipped_feature_is_a_bug() {
+    let features = [Declared {
+        name: "fast-sync",
         state: State::Shipped,
-        default: true,
         removal: None,
     }];
     let registry = Registry {
@@ -115,17 +130,5 @@ fn a_generated_enum_reads_through_is() {
     };
     let (flags, _) =
         Flags::from_setting(&FlagsSetting::default(), &registry, Build::Release).unwrap();
-    assert!(flags.is(Telemetry));
-}
-
-#[test]
-#[should_panic(expected = "not in the registry")]
-fn an_unknown_name_is_a_bug() {
-    let registry = Registry {
-        features: &[],
-        removed: &[],
-    };
-    let (flags, _) =
-        Flags::from_setting(&FlagsSetting::default(), &registry, Build::Release).unwrap();
-    flags.on("nope");
+    flags.on("fast-sync");
 }

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Literal, Mapping
 
-State = Literal["building", "shipped", "retiring", "retired"]
+State = Literal["building", "experimental", "shipped", "retiring"]
 
 
 @dataclass(frozen=True)
@@ -13,8 +13,12 @@ class Declared:
 
     name: str
     state: State
-    default: bool = False
     removal: str | None = None
+
+    @property
+    def has_flag(self) -> bool:
+        """An unfinished feature is off and has a flag; any other is on and has none."""
+        return self.state in ("building", "experimental")
 
 
 @dataclass(frozen=True)
@@ -27,7 +31,7 @@ class Registry:
     @staticmethod
     def from_json(obj) -> "Registry":
         return Registry(
-            features=tuple(Declared(f["name"], f["state"], f.get("default", False), f.get("removal"))
+            features=tuple(Declared(f["name"], f["state"], f.get("removal"))
                            for f in obj["features"]),
             removed=MappingProxyType(dict(obj["removed"])),
         )

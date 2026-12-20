@@ -1,63 +1,70 @@
 # tehas-flags
 
 Feature flags for the programs of the tehas system, the same way in
-Rust, JavaScript and Python. It implements tehas-standard v3, contracts
-C11 and C12; the note it prints when a public feature is retired quotes
-C4. This is the one place that names them; the text cites them as you
-read.
+Rust, JavaScript and Python. Only an unfinished feature has a flag. It
+implements tehas-standard std5, contracts C11 and C12. This is the one
+place that names them; the text cites them as you read.
 
 ## How it works
 
 1. **The record.** Each repository lists every feature it ships or
-   builds in `.tehas/features.toml`: its state, its default, when it was
-   added and what it does. A feature with no entry, or without
-   `default = true`, is off. See [example/.tehas/features.toml](example/.tehas/features.toml).
+   builds in `.tehas/features.toml`: its state, when it was added and
+   what it does. The state says whether it is on; there is no other
+   switch. See [example/.tehas/features.toml](example/.tehas/features.toml).
 2. **The registry.** `python3 -m tehas_flags generate` turns the record
    into code for each language the repository is written in: a typed
    `Feature` enum and `REGISTRY` in Rust, `FEATURE` and `REGISTRY` in
    JavaScript and Python. The generated files are checked in, and
    `generate --check` in CI fails when they drift from the record.
-3. **The setting.** A person or a site turns features on or off in the
-   program's settings, `[flags]` in a TOML settings file. The program
-   parses its own settings and hands the flag values, with its registry,
-   to `Flags.from_setting`. The library reads no file.
+3. **The setting.** A person or a site turns an experimental feature on
+   in the program's settings, `[flags]` in a TOML settings file. The
+   program parses its own settings and hands the flag values, with its
+   registry, to `Flags.from_setting`. The library reads no file.
 4. **One seam.** The shell reads the flags once at start and passes each
-   to the one place that chooses between the old code and the new.
+   to the one place that chooses whether the feature is there.
 
 ## A feature's life
 
-| State | Default | A setting | Where it goes next |
+| State | The feature | A flag set for it | Where it goes next |
 | --- | --- | --- | --- |
-| `building` | off | on only in a test build (debug or lab); a release refuses it with 78 | `ship`, or `remove` if dropped. `retire-by` at most 90 days after `added`, unless a `why` says otherwise; `check` fails once it has passed |
-| `shipped` | the record's `default` | honoured | `retiring` in a minor, when its switch should go |
-| `retiring` | the record's `default` | honoured, with a warning naming the major it goes in | `retire` in that major |
-| `retired` | fixed at `default` | ignored, with a warning | the code that reads it is deleted, then `remove` |
-| removed | none | ignored, with a warning naming the release | |
+| `building` | off | on only in a test build (debug or lab); a release refuses it with 78 | `experiment` or `ship`, or `remove` if dropped |
+| `experimental` | off | honoured, in a release too | `ship`, or `remove` if dropped |
+| `shipped` | on, with no flag | ignored, with a warning | `retiring`, when the feature itself is to go |
+| `retiring` | on, and goes in the major its `removal` names | ignored, with a warning | `remove` in that major |
+| removed | gone | ignored, with a warning naming the release | |
 
-Cleaning up a lever that no longer earns its place:
+An unfinished feature, building or experimental, has a `retire-by` at
+most 90 days after `added`, unless a `why` says otherwise; `check` fails
+once it has passed.
+
+**Shipping takes the flag out.** Only unfinished features have a name in
+the generated code, so code that still reads the flag of a shipped one
+does not compile in Rust, and fails at once in JavaScript and Python:
 
 ```sh
-python3 -m tehas_flags retire fast-sync       # fixed on; Rust marks Feature::FastSync deprecated
-python3 -m tehas_flags uses fast-sync src/    # every line that still reads it
-# delete the old branch at each place it lists
-python3 -m tehas_flags remove fast-sync --release 2.6.0 src/   # refused while anything uses it
+python3 -m tehas_flags experiment fast-sync   # people may turn it on now
+python3 -m tehas_flags uses fast-sync src/    # every line that reads its flag
+# delete the flag and the code for "off" at each place it lists
+python3 -m tehas_flags ship fast-sync src/    # refused while anything still reads it
 python3 -m tehas_flags generate --rust src/features.rs
 ```
+
+Once it has shipped nobody can turn it off: the way back is a patch
+release. A choice a site really needs is a setting of its own.
 
 ## A feature that moves between parts
 
 When a feature takes over one that another repository offers today (C12),
 its entry says which: `replaces = "<repository>:<feature>"`. `check` refuses
-another form, and two features that replace the same one. It reads only this
-repository's record, so whether the old feature is gone in the same release
-set is for a check that sees both.
+another form, two features that replace the same one, and an experimental
+feature that replaces one, since a person would then have both. It reads
+only this repository's record, so whether the old feature is gone in the
+same release set is for a check that sees both.
 
 ## Adopting it in a part that has features already
 
-Record each existing feature as `shipped`, `default = true`, so nothing
-changes for anyone. A feature not yet behind its seam carries
-`seam = false`; `[ratchet] without-seam` holds their count, and the
-count only falls.
+Record each existing feature as `shipped`. Nothing changes for anyone,
+and it needs no flag.
 
 ## Use
 
@@ -67,7 +74,7 @@ let build = if cfg!(debug_assertions) { Build::Test } else { Build::Release };
 let (flags, warnings) = Flags::from_setting(&settings.flags, &features::REGISTRY, build)
     .unwrap_or_else(|e| { eprintln!("prog: {e}"); std::process::exit(78) });
 for w in warnings { eprintln!("prog: {w}"); }
-let board: Box<dyn Board> = if flags.is(Feature::NewBoard) { Box::new(NewBoard) } else { Box::new(OldBoard) };
+let export = flags.is(Feature::SheetExport).then(SheetExport::new);
 ```
 
 ```js

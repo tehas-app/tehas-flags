@@ -2,22 +2,18 @@
 
 export const REGISTRY = Object.freeze({
   features: Object.freeze([
-    Object.freeze({"name": "fast-sync", "state": "retired", "default": true}),
-    Object.freeze({"name": "new-board", "state": "building", "default": false}),
-    Object.freeze({"name": "old-api", "state": "retiring", "default": true, "removal": "3.0.0"}),
-    Object.freeze({"name": "telemetry", "state": "shipped", "default": true}),
+    Object.freeze({"name": "fast-sync", "state": "shipped"}),
+    Object.freeze({"name": "new-board", "state": "building"}),
+    Object.freeze({"name": "old-api", "state": "retiring", "removal": "3.0.0"}),
+    Object.freeze({"name": "opt-in-export", "state": "experimental"}),
   ]),
   removed: Object.freeze({"old-editor": "2.4.0"}),
 });
 
-/** Every feature's flag name. */
+/** The flag name of every unfinished feature. */
 export const FEATURE = Object.freeze({
-  /** Syncs changed tickets only @deprecated retired: always true; delete the branch that reads it */
-  FAST_SYNC: "fast-sync",
-  /** The board view drawn by the new renderer */
+  /** Building. The board view drawn by the new renderer */
   NEW_BOARD: "new-board",
-  /** The 1.x status routes @deprecated retiring: the flag goes in 3.0.0 */
-  OLD_API: "old-api",
-  /** Sends usage counts to the operator */
-  TELEMETRY: "telemetry",
+  /** Experimental. Exports the board as a spreadsheet */
+  OPT_IN_EXPORT: "opt-in-export",
 });

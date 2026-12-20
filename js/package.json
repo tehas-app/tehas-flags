@@ -1,7 +1,7 @@
 {
   "name": "tehas-flags",
   "version": "0.1.0",
-  "description": "Feature flags for tehas programs, built from a repository's feature record (tehas-standard v3)",
+  "description": "Feature flags for tehas programs, built from a repository's feature record (tehas-standard std5)",
   "license": "Apache-2.0",
   "type": "module",
   "exports": "./index.js",

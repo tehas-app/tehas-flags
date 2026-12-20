@@ -1,4 +1,4 @@
-//! Feature flags for tehas programs (tehas-standard v3).
+//! Feature flags for tehas programs (tehas-standard std5).
 //!
 //! A repository records its features in `.tehas/features.toml` and
 //! generates its registry and `Feature` enum from it
@@ -16,19 +16,25 @@ use std::fmt;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum State {
     Building,
+    Experimental,
     Shipped,
     Retiring,
-    Retired,
 }
 
 impl State {
     pub fn as_str(&self) -> &'static str {
         match self {
             State::Building => "building",
+            State::Experimental => "experimental",
             State::Shipped => "shipped",
             State::Retiring => "retiring",
-            State::Retired => "retired",
         }
+    }
+
+    /// An unfinished feature is off and has a flag; any other is on and has
+    /// none.
+    pub fn has_flag(&self) -> bool {
+        matches!(self, State::Building | State::Experimental)
     }
 }
 
@@ -45,7 +51,6 @@ pub enum Build {
 pub struct Declared<'a> {
     pub name: &'a str,
     pub state: State,
-    pub default: bool,
     pub removal: Option<&'a str>,
 }
 
@@ -121,7 +126,8 @@ impl Flags {
         let mut values: BTreeMap<String, bool> = registry
             .features
             .iter()
-            .map(|f| (f.name.to_string(), f.default))
+            .filter(|f| f.state.has_flag())
+            .map(|f| (f.name.to_string(), false))
             .collect();
         let table = match &setting.0 {
             None => {
@@ -163,21 +169,18 @@ impl Flags {
                     "malformed settings: flag {name} is still being built; only a test build turns it on"
                 )));
             }
-            match f.state {
-                State::Retired => {
-                    warnings.push(format!(
-                        "warning: flag {name} is retired and always {}; remove it from settings",
-                        f.default
-                    ));
-                    value = f.default;
-                }
-                State::Retiring => warnings.push(format!(
-                    "warning: flag {name} is retiring and goes in {}; remove it from settings",
-                    f.removal.unwrap_or("its part's next major")
-                )),
-                _ => {}
+            if f.state.has_flag() {
+                values.insert(name.clone(), value);
+            } else {
+                value = true;
+                let goes = match (f.state, f.removal) {
+                    (State::Retiring, Some(r)) => format!(" until it goes in {r}"),
+                    _ => String::new(),
+                };
+                warnings.push(format!(
+                    "warning: flag {name} is ignored: the feature is always on{goes}; remove it from settings"
+                ));
             }
-            values.insert(name.clone(), value);
             set.push(SetFlag {
                 name: name.clone(),
                 state: f.state,
@@ -187,17 +190,17 @@ impl Flags {
         Ok((Flags { values, set }, warnings))
     }
 
-    /// Whether a feature is on, by its generated enum.
+    /// Whether an unfinished feature is on, by its generated enum.
     pub fn is(&self, feature: impl FeatureName) -> bool {
         self.on(feature.name())
     }
 
-    /// Whether a feature is on, by name. A name not in the registry is a
-    /// bug: it panics. Prefer [`Flags::is`], which the compiler checks.
+    /// Whether an unfinished feature is on, by name. A name with no flag is
+    /// a bug: it panics. Prefer [`Flags::is`], which the compiler checks.
     pub fn on(&self, name: &str) -> bool {
         match self.values.get(name) {
             Some(v) => *v,
-            None => panic!("flag {name} is not in the registry"),
+            None => panic!("{name} has no flag"),
         }
     }
 

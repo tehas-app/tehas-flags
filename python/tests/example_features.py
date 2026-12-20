@@ -6,10 +6,10 @@ from tehas_flags import Declared, Registry
 
 REGISTRY = Registry(
     features=(
-        Declared('fast-sync', 'retired', True, None),
-        Declared('new-board', 'building', False, None),
-        Declared('old-api', 'retiring', True, '3.0.0'),
-        Declared('telemetry', 'shipped', True, None),
+        Declared('fast-sync', 'shipped', None),
+        Declared('new-board', 'building', None),
+        Declared('old-api', 'retiring', '3.0.0'),
+        Declared('opt-in-export', 'experimental', None),
     ),
     removed=MappingProxyType({
         'old-editor': '2.4.0',
@@ -18,9 +18,7 @@ REGISTRY = Registry(
 
 
 class FEATURE:
-    """Every feature's flag name."""
+    """The flag name of every unfinished feature."""
 
-    FAST_SYNC = 'fast-sync'  # retired: always true; delete the branch that reads it
-    NEW_BOARD = 'new-board'
-    OLD_API = 'old-api'  # retiring: the flag goes in 3.0.0
-    TELEMETRY = 'telemetry'
+    NEW_BOARD = 'new-board'  # building
+    OPT_IN_EXPORT = 'opt-in-export'  # experimental

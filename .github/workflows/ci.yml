@@ -6,25 +6,18 @@ on:
 permissions:
   contents: read
 jobs:
-  python:
+  test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          python-version: "3.12"
-      - run: cd python && PYTHONPATH=. python3 -m unittest discover -s tests -t .
-      - run: ./generate-example.sh --check
-  js:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - run: cd js && node --test
-  rust:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: cd rust && cargo test
+          persist-credentials: false
+      - name: Python, and the record tool
+        run: cd python && PYTHONPATH=. python3 -m unittest discover -s tests -t .
+      - name: the example's registries are current
+        run: ./generate-example.sh --check
+      - name: JavaScript
+        run: cd js && node --test
+      - name: Rust
+        run: cd rust && cargo fmt --check && cargo test

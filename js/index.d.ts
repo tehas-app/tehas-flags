@@ -1,7 +1,7 @@
-export type State = "building" | "shipped" | "retiring" | "retired";
+export type State = "building" | "experimental" | "shipped" | "retiring";
 export type Build = "release" | "test";
 export interface Declared {
-  readonly name: string; readonly state: State; readonly default: boolean; readonly removal?: string;
+  readonly name: string; readonly state: State; readonly removal?: string;
 }
 export interface Registry { readonly features: readonly Declared[]; readonly removed: Readonly<Record<string, string>> }
 export interface SetFlag { readonly name: string; readonly state: State; readonly value: boolean }

@@ -24,8 +24,9 @@ for (const c of doc.cases) {
   });
 }
 
-test("a name not in the registry is a bug", () => {
+test("a name with no flag is a bug", () => {
   const { flags } = Flags.fromSetting(null, registry);
+  assert.throws(() => flags.on("fast-sync"), RangeError);
   assert.throws(() => flags.on("nope"), RangeError);
 });
 

@@ -26,9 +26,9 @@ class Cases(unittest.TestCase):
 
     def test_unknown_name_is_a_bug(self):
         flags, _ = Flags.from_setting(None, REG)
-        with self.assertRaises(KeyError):
-            flags.on("nope")
-
+        for name in ("nope", "fast-sync"):  # a shipped feature has no flag to read
+            with self.assertRaises(KeyError):
+                flags.on(name)
 
 
 if __name__ == "__main__":

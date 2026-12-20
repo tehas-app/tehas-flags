@@ -8,10 +8,11 @@ use tehas_flags::{Build, Flags, FlagsSetting};
 
 #[test]
 fn the_generated_registry_reads() {
-    let setting: FlagsSetting = serde_json::from_str(r#"{"telemetry": false}"#).unwrap();
+    let setting: FlagsSetting = serde_json::from_str(r#"{"opt-in-export": true}"#).unwrap();
     let (flags, warnings) = Flags::from_setting(&setting, &REGISTRY, Build::Release).unwrap();
-    assert!(!flags.is(Feature::Telemetry));
+    assert!(flags.is(Feature::OptInExport));
     assert!(!flags.is(Feature::NewBoard));
     assert!(warnings.is_empty());
-    assert_eq!(Feature::ALL.len(), 4);
+    // the shipped and the retiring feature have no name to read
+    assert_eq!(Feature::ALL, &[Feature::NewBoard, Feature::OptInExport]);
 }
